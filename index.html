@@ -1,0 +1,483 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Elevator Design System</title>
+
+<style>
+
+* {
+
+  box-sizing: border-box;
+
+}
+
+body {
+
+  margin: 0;
+
+  font-family: Arial, sans-serif;
+
+  background: #101827;
+
+  color: white;
+
+}
+
+header {
+
+  background: #172438;
+
+  padding: 22px;
+
+  text-align: center;
+
+  border-bottom: 2px solid #34445c;
+
+}
+
+header h1 {
+
+  margin: 0;
+
+  font-size: 23px;
+
+  color: #55b9ff;
+
+}
+
+.container {
+
+  max-width: 900px;
+
+  margin: auto;
+
+  padding: 18px;
+
+}
+
+h2 {
+
+  color: #55b9ff;
+
+  font-size: 19px;
+
+  margin-top: 25px;
+
+}
+
+.panel {
+
+  background: #1b293c;
+
+  padding: 17px;
+
+  border-radius: 12px;
+
+  margin-bottom: 15px;
+
+}
+
+label {
+
+  display: block;
+
+  margin: 12px 0 6px;
+
+  color: #dce6f2;
+
+}
+
+input, select {
+
+  width: 100%;
+
+  padding: 12px;
+
+  border-radius: 7px;
+
+  border: 1px solid #53657d;
+
+  background: #0e1928;
+
+  color: white;
+
+  font-size: 16px;
+
+}
+
+button {
+
+  width: 100%;
+
+  padding: 15px;
+
+  margin-top: 15px;
+
+  border: none;
+
+  border-radius: 8px;
+
+  background: #168bdb;
+
+  color: white;
+
+  font-size: 17px;
+
+  font-weight: bold;
+
+}
+
+.result {
+
+  background: #102d32;
+
+  padding: 15px;
+
+  border-radius: 10px;
+
+  margin-top: 15px;
+
+  line-height: 1.8;
+
+}
+
+.drawing {
+
+  background: white;
+
+  border-radius: 10px;
+
+  padding: 10px;
+
+  margin-top: 15px;
+
+  color: #172438;
+
+}
+
+svg {
+
+  width: 100%;
+
+  height: auto;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>ELEVATOR DESIGN SYSTEM</h1>
+
+<p>Engineering & Technical Design</p>
+
+</header>
+
+<div class="container">
+
+<h2>01 - Project Information</h2>
+
+<div class="panel">
+
+<label>Project Name</label>
+
+<input id="project" placeholder="Project name">
+
+<label>Elevator Type</label>
+
+<select id="type">
+
+<option>Passenger Elevator</option>
+
+<option>Hospital Elevator</option>
+
+<option>Goods Elevator</option>
+
+<option>Panoramic Elevator</option>
+
+</select>
+
+<label>Load Capacity (kg)</label>
+
+<input id="capacity" type="number" value="630">
+
+<label>Speed (m/s)</label>
+
+<input id="speed" type="number" value="1" step="0.1">
+
+<label>Number of Floors</label>
+
+<input id="floors" type="number" value="5">
+
+</div>
+
+<h2>02 - Shaft Dimensions</h2>
+
+<div class="panel">
+
+<label>Shaft Width (mm)</label>
+
+<input id="shaftWidth" type="number" value="1800">
+
+<label>Shaft Depth (mm)</label>
+
+<input id="shaftDepth" type="number" value="1800">
+
+<label>Total Shaft Height (mm)</label>
+
+<input id="height" type="number" value="18000">
+
+<label>Overhead (mm)</label>
+
+<input id="overhead" type="number" value="4500">
+
+<label>Pit Depth (mm)</label>
+
+<input id="pit" type="number" value="1500">
+
+</div>
+
+<h2>03 - Cabin Dimensions</h2>
+
+<div class="panel">
+
+<label>Cabin Width (mm)</label>
+
+<input id="cabinWidth" type="number" value="1100">
+
+<label>Cabin Depth (mm)</label>
+
+<input id="cabinDepth" type="number" value="1400">
+
+<label>Cabin Height (mm)</label>
+
+<input id="cabinHeight" type="number" value="2200">
+
+</div>
+
+<h2>04 - Rails & Counterweight</h2>
+
+<div class="panel">
+
+<label>Guide Rail - Right</label>
+
+<input id="rightRail" value="T89">
+
+<label>Guide Rail - Left</label>
+
+<input id="leftRail" value="T89">
+
+<label>Counterweight Rail</label>
+
+<input id="counterRail" value="T70">
+
+<label>Counterweight Position</label>
+
+<select id="counterPosition">
+
+<option>Right Side</option>
+
+<option>Left Side</option>
+
+<option>Rear Side</option>
+
+</select>
+
+</div>
+
+<button onclick="calculate()">CALCULATE & GENERATE DESIGN</button>
+
+<div id="results" class="result">
+
+Design results will appear here.
+
+</div>
+
+<h2>05 - Shaft Drawing</h2>
+
+<div class="drawing">
+
+<svg id="drawing" viewBox="0 0 400 420">
+
+<rect x="50" y="30" width="300" height="350"
+
+fill="none" stroke="#172438" stroke-width="5"/>
+
+<rect x="105" y="100" width="150" height="190"
+
+fill="#8cc8ee" stroke="#1269a0" stroke-width="4"/>
+
+<rect x="275" y="145" width="45" height="110"
+
+fill="#e8bd68" stroke="#80551c" stroke-width="3"/>
+
+<line x1="80" y1="45" x2="80" y2="360"
+
+stroke="#e34b4b" stroke-width="5"/>
+
+<line x1="265" y1="45" x2="265" y2="360"
+
+stroke="#e34b4b" stroke-width="5"/>
+
+<text x="200" y="20" text-anchor="middle"
+
+font-size="14">SHAFT PLAN</text>
+
+<text x="180" y="200" text-anchor="middle"
+
+font-size="15">CABIN</text>
+
+<text x="295" y="275" text-anchor="middle"
+
+font-size="10">CW</text>
+
+</svg>
+
+</div>
+
+</div>
+
+<script>
+
+function calculate() {
+
+const v = id => document.getElementById(id).value;
+
+const width = Number(v("shaftWidth"));
+
+const depth = Number(v("shaftDepth"));
+
+const height = Number(v("height"));
+
+const overhead = Number(v("overhead"));
+
+const pit = Number(v("pit"));
+
+const cabinWidth = Number(v("cabinWidth"));
+
+const cabinDepth = Number(v("cabinDepth"));
+
+if (!width || !depth || !height ||
+
+    !overhead || !pit || !cabinWidth || !cabinDepth) {
+
+  alert("Please enter all required dimensions.");
+
+  return;
+
+}
+
+if (cabinWidth >= width || cabinDepth >= depth) {
+
+  alert("Cabin dimensions must be smaller than shaft dimensions.");
+
+  return;
+
+}
+
+if (overhead + pit >= height) {
+
+  alert("Check shaft height, overhead and pit dimensions.");
+
+  return;
+
+}
+
+document.getElementById("results").innerHTML = `
+
+<strong>PROJECT DESIGN SUMMARY</strong><br>
+
+Project: ${v("project")}<br>
+
+Type: ${v("type")}<br>
+
+Capacity: ${v("capacity")} kg<br>
+
+Speed: ${v("speed")} m/s<br>
+
+Floors: ${v("floors")}<br>
+
+Shaft: ${width} × ${depth} mm<br>
+
+Total Height: ${height} mm<br>
+
+Overhead: ${overhead} mm<br>
+
+Pit: ${pit} mm<br>
+
+Cabin: ${cabinWidth} × ${cabinDepth} mm<br>
+
+Right Rail: ${v("rightRail")}<br>
+
+Left Rail: ${v("leftRail")}<br>
+
+Counterweight Rail: ${v("counterRail")}<br>
+
+Counterweight: ${v("counterPosition")}<br>
+
+<strong>Remaining Height:</strong> ${height-overhead-pit} mm
+
+`;
+
+const svg = document.getElementById("drawing");
+
+svg.innerHTML = `
+
+<rect x="50" y="40" width="300" height="330"
+
+fill="none" stroke="#172438" stroke-width="5"/>
+
+<rect x="100" y="95" width="160" height="200"
+
+fill="#8cc8ee" stroke="#1269a0" stroke-width="4"/>
+
+<rect x="280" y="145" width="40" height="110"
+
+fill="#e8bd68" stroke="#80551c" stroke-width="3"/>
+
+<line x1="80" y1="45" x2="80" y2="360"
+
+stroke="#e34b4b" stroke-width="5"/>
+
+<line x1="270" y1="45" x2="270" y2="360"
+
+stroke="#e34b4b" stroke-width="5"/>
+
+<text x="200" y="25" text-anchor="middle"
+
+font-size="14">SHAFT PLAN</text>
+
+<text x="180" y="200" text-anchor="middle"
+
+font-size="15">CABIN</text>
+
+<text x="300" y="275" text-anchor="middle"
+
+font-size="10">CW</text>
+
+<text x="200" y="400" text-anchor="middle"
+
+font-size="12">${width} × ${depth} mm</text>
+
+`;
+
+}
+
+</script>
+
+</body>
+
+</html>
