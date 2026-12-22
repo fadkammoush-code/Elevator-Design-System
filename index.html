@@ -478,6 +478,281 @@ font-size="12">${width} × ${depth} mm</text>
 
 </script>
 
+<!— ELEVATOR DESIGN SYSTEM - CORE DASHBOARD —>
+
+<section id=“eds-core”>
+
+  <h2>ENGINEERING PROJECT DASHBOARD</h2>
+
+  <p>Elevator Design & Engineering Management</p>
+
+  <div class=“eds-card”>
+
+    <h3>01 - Project Setup</h3>
+
+    <label>Project Name</label>
+
+    <input id=“edsProjectName” placeholder=“Enter project name”>
+
+    <label>Client Name</label>
+
+    <input id=“edsClient” placeholder=“Enter client name”>
+
+    <label>Project Location</label>
+
+    <input id=“edsLocation” placeholder=“Enter location”>
+
+    <label>Elevator Configuration</label>
+
+    <select id=“edsType”>
+
+      <option value=“”>Select elevator type</option>
+
+      <option>Passenger Elevator</option>
+
+      <option>Hospital Elevator</option>
+
+      <option>Goods Elevator</option>
+
+      <option>Panoramic Elevator</option>
+
+      <option>Home Elevator</option>
+
+    </select>
+
+    <label>Rated Load (kg)</label>
+
+    <input id=“edsLoad” type=“number” min=“1” placeholder=“kg”>
+
+    <label>Rated Speed (m/s)</label>
+
+    <input id=“edsSpeed” type=“number” min=“0.1” step=“0.1” placeholder=“m/s”>
+
+    <label>Number of Stops</label>
+
+    <input id=“edsStops” type=“number” min=“1” step=“1” placeholder=“Stops”>
+
+    <button type=“button” onclick=“edsSaveProject()”>
+
+      SAVE PROJECT
+
+    </button>
+
+    <button type=“button” onclick=“edsExportProject()”>
+
+      EXPORT PROJECT DATA
+
+    </button>
+
+    <p id=“edsStatus”></p>
+
+  </div>
+
+  <div class=“eds-card”>
+
+    <h3>02 - Engineering Modules</h3>
+
+    <ul>
+
+      <li>Elevator Specifications</li>
+
+      <li>Shaft Engineering</li>
+
+      <li>Cabin Design</li>
+
+      <li>Suspension System</li>
+
+      <li>Counterweight Design</li>
+
+      <li>Pulley & Traction System</li>
+
+      <li>Motor Selection</li>
+
+      <li>Guide Rail Engineering</li>
+
+      <li>Door System</li>
+
+      <li>Engineering Drawings</li>
+
+      <li>Manufacturing & BOM</li>
+
+    </ul>
+
+  </div>
+
+</section>
+
+<style>
+
+#eds-core {
+
+  background: #eef2f7;
+
+  color: #172438;
+
+  padding: 25px;
+
+  margin: 25px auto;
+
+  max-width: 1100px;
+
+  border-radius: 12px;
+
+  font-family: Arial, sans-serif;
+
+}
+
+#eds-core .eds-card {
+
+  background: white;
+
+  padding: 22px;
+
+  margin-top: 20px;
+
+  border-radius: 10px;
+
+  border: 1px solid #d5dce5;
+
+}
+
+#eds-core label {
+
+  display: block;
+
+  margin-top: 15px;
+
+  font-weight: bold;
+
+}
+
+#eds-core input,
+
+#eds-core select {
+
+  display: block;
+
+  width: 100%;
+
+  padding: 11px;
+
+  margin-top: 6px;
+
+  border: 1px solid #b9c4d2;
+
+  border-radius: 6px;
+
+  box-sizing: border-box;
+
+}
+
+#eds-core button {
+
+  background: #172438;
+
+  color: white;
+
+  padding: 12px 18px;
+
+  margin: 18px 8px 0 0;
+
+  border: none;
+
+  border-radius: 6px;
+
+  cursor: pointer;
+
+}
+
+#eds-core li {
+
+  padding: 7px;
+
+}
+
+</style>
+
+<script>
+
+(function () {
+
+  window.edsSaveProject = function () {
+
+    const ids = [
+
+      “edsProjectName”, “edsClient”, “edsLocation”,
+
+      “edsType”, “edsLoad”, “edsSpeed”, “edsStops”
+
+    ];
+
+    const values = {};
+
+    ids.forEach(id => {
+
+      values[id] = document.getElementById(id).value.trim();
+
+    });
+
+    if (!values.edsProjectName || !values.edsType) {
+
+      document.getElementById(“edsStatus”).textContent =
+
+        “Please enter project name and elevator type.”;
+
+      return;
+
+    }
+
+    localStorage.setItem(
+
+      “EDS_CORE_PROJECT”,
+
+      JSON.stringify(values)
+
+    );
+
+    document.getElementById(“edsStatus”).textContent =
+
+      “Project saved successfully.”;
+
+  };
+
+  window.edsExportProject = function () {
+
+    const data = localStorage.getItem(“EDS_CORE_PROJECT”);
+
+    if (!data) {
+
+      alert(“Please save the project first.”);
+
+      return;
+
+    }
+
+    const blob = new Blob([JSON.stringify(
+
+      JSON.parse(data), null, 2
+
+    )], { type: “application/json” });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement(“a”);
+
+    link.href = url;
+
+    link.download = “Elevator-Project.json”;
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+  };
+
+})();
+
+</script>
 </body>
 
 </html>
