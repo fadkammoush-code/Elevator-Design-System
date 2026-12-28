@@ -41,6 +41,12 @@ small{color:#c4d1df}
 <h2>Engineering Data Entry</h2>
 <p>Select the engineering category first: Counterweight or Chassis. We will define the rail profiles, dimensions, and parameter names in the next editing stage.</p>
 <label for="profile">Engineering Data Category</label><select id="profile"><option value="Counterweight">Counterweight</option><option value="Chassis">Chassis</option></select>
+<label for="railOption">Choose Rail</label><select id="railOption">
+<option value="5 mm">5 mm</option>
+<option value="9 mm">9 mm</option>
+<option value="16 mm">16 mm</option>
+</select>
+<p id="railGuidance">Counterweight rail category: T50. Choose the required rail size above.</p>
 <label for="parameter">Dimension / parameter name</label><input id="parameter" placeholder="e.g. base thickness, clip spacing">
 <label for="value">Value</label><input id="value" type="number" step="0.01" placeholder="Enter value">
 <label for="unit">Unit</label><select id="unit"><option>mm</option><option>degrees</option></select>
@@ -104,7 +110,9 @@ function saveRow(kind,index){
  persist();render();alert('Saved in this browser.');
 }
 function addEntry(){
- const p=document.getElementById('profile').value;
+ const category=document.getElementById('profile').value;
+ const rail=document.getElementById('railOption').value;
+ const p=category+' / '+rail;
  const n=document.getElementById('parameter').value.trim();
  const v=document.getElementById('value').value;
  const u=document.getElementById('unit').value;
@@ -115,6 +123,12 @@ function addEntry(){
  document.getElementById('parameter').value='';
  document.getElementById('value').value='';
 }
+document.getElementById('profile').addEventListener('change',function(){
+ const guidance=document.getElementById('railGuidance');
+ guidance.textContent=this.value==='Counterweight'
+  ? 'Counterweight rail category: T50. Choose 5 mm, 9 mm, or 16 mm.'
+  : 'Chassis rail category: T90. Choose 5 mm, 9 mm, or 16 mm.';
+});
 render();
 </script>
 </body></html>
