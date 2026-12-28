@@ -59,11 +59,13 @@ const STORE_KEY='elevatorGuideRailRegister_v2';
 const defaults={
  rails:[
   {profile:'T50',a:'50 mm',b:'Not recorded',status:'50 mm is recorded as shown; the measured feature and the second dimension still need confirmation from the cross-section drawing.'},
-  {profile:'T70',a:'65 mm',b:'70 mm',status:'Both values are transcribed from the supplied drawing. Their exact measured features and orientation are not yet identified. A separate 9 mm callout is visible; feature meaning is unconfirmed.'}
+  {profile:'T70',a:'65 mm',b:'70 mm',status:'Both values are transcribed from the supplied drawing. Their exact measured features and orientation are not yet identified. A separate 9 mm callout is visible; feature meaning is unconfirmed.'},
+  {profile:'16 mm (Turkish)',a:'',b:'',status:'Awaiting drawing and dimensions; intentionally left blank.'}
  ],
  clips:[
   {profile:'T50',parameter:'Clips fixing drawing dimensions',value:'Not confirmed',status:'Enter only the dimension shown on the T50 clip-fixing drawing.'},
-  {profile:'T70',parameter:'Clips fixing drawing dimensions',value:'Not confirmed',status:'Enter only the dimension shown on the T70 clip-fixing drawing.'}
+  {profile:'T70',parameter:'Clips fixing drawing dimensions',value:'Not confirmed',status:'Enter only the dimension shown on the T70 clip-fixing drawing.'},
+  {profile:'16 mm (Turkish)',parameter:'',value:'',status:'Awaiting drawing and dimensions; intentionally left blank.'}
  ],
  entries:[]
 };
@@ -73,10 +75,12 @@ function persist(){localStorage.setItem(STORE_KEY,JSON.stringify(db))}
 // Migrate the older shared clip rows, which had no rail-profile field.
 // Keep rail records and engineering entries, but replace the ambiguous clip rows
 // with separate, unassigned T50 and T70 records.
-if(!Array.isArray(db.clips) || db.clips.length!==2 || db.clips.some(r=>!r.profile)){
+if(!Array.isArray(db.clips) || db.clips.length<2 || db.clips.some(r=>!r.profile)){
  db.clips=JSON.parse(JSON.stringify(defaults.clips));
- persist();
 }
+if(!db.rails.some(r=>r.profile==='16 mm (Turkish)')) db.rails.push(JSON.parse(JSON.stringify(defaults.rails[2])));
+if(!db.clips.some(r=>r.profile==='16 mm (Turkish)')) db.clips.push(JSON.parse(JSON.stringify(defaults.clips[2])));
+persist();
 function cellInput(value,field,rowIndex,kind){
  return '<input class="edit-input" data-field="'+field+'" data-index="'+rowIndex+'" data-kind="'+kind+'" value="'+String(value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'">';
 }
