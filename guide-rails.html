@@ -23,38 +23,74 @@ small{color:#c4d1df}
 <p><a href="index.html">← Back to Elevator Design System</a></p>
 <section class="panel">
 <h2>Rail Profile Register</h2>
+<p>Edit the recorded drawing callouts and verification notes directly. Do not treat unverified dimensions as manufacturing-approved.</p>
 <table>
-<thead><tr><th>Profile</th><th>Dimension A (drawing callout)</th><th>Dimension B (drawing callout)</th><th>Identification / verification status</th></tr></thead>
-<tbody>
-<tr><td><strong>T50</strong></td><td>50 mm</td><td>Not recorded</td><td>50 mm is recorded as shown; the measured feature and the second dimension still need confirmation from the cross-section drawing.</td></tr>
-<tr><td><strong>T70</strong></td><td>65 mm</td><td>70 mm</td><td>Both values are transcribed from the supplied drawing. Their exact measured features and orientation are not yet identified. A separate 9 mm callout is visible; feature meaning is unconfirmed.</td></tr>
-</tbody>
+<thead><tr><th>Profile</th><th>Dimension A (drawing callout)</th><th>Dimension B (drawing callout)</th><th>Identification / verification status</th><th>Action</th></tr></thead>
+<tbody id="railRows"></tbody>
 </table>
 </section>
 <section class="panel">
-<h2>Rail Clips & Fixing</h2>
+<h2>Rail Clips &amp; Fixing</h2>
 <table>
-<thead><tr><th>Parameter</th><th>Recorded value</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td>Clip / fixing drawing dimension</td><td>84 mm</td><td>Read from supplied drawing; verify against the earlier 83 mm record</td></tr>
-<tr><td>Other clip dimensions</td><td>Not entered</td><td>Awaiting clear dimension-to-feature mapping</td></tr>
-</tbody>
+<thead><tr><th>Parameter</th><th>Recorded value</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="clipRows"></tbody>
 </table>
 </section>
 <section class="panel">
 <h2>Engineering Data Entry</h2>
-<p>Use this form to prepare additional measurements. Values entered here are kept in this browser only; they are not committed to GitHub automatically.</p>
+<p>Use this form to add measurements. Edits and added entries are saved in this browser only; they are not committed to GitHub automatically.</p>
 <label for="profile">Rail profile</label><select id="profile"><option>T50</option><option>T70</option><option>Other</option></select>
 <label for="parameter">Dimension / parameter name</label><input id="parameter" placeholder="e.g. base thickness, clip spacing">
 <label for="value">Value</label><input id="value" type="number" step="0.01" placeholder="Enter value">
 <label for="unit">Unit</label><select id="unit"><option>mm</option><option>degrees</option></select>
 <button type="button" onclick="addEntry()">ADD TO LOCAL WORKING LIST</button>
 <div id="entries" aria-live="polite"></div>
-<small>To make a value part of the permanent project database, the source file must be updated and committed to GitHub.</small>
+<small>Saved changes remain in this browser on this computer. They do not update the shared GitHub database.</small>
 </section>
 <section class="note"><strong>Verification note:</strong> The drawing appears to show 84 mm in the clip/fixing detail, while 83 mm was recorded earlier in the discussion. Both are preserved as a discrepancy; neither should be used for manufacturing until confirmed. Likewise, the 9 mm callout is recorded without assigning it to a specific thickness or feature.</section>
 </main>
+<style>
+.action-btn{padding:8px 12px;margin:2px 3px 2px 0;font-size:13px}
+.secondary{background:#52657d}.edit-input{min-width:85px;width:100%;padding:8px}
+</style>
 <script>
+const STORE_KEY='elevatorGuideRailRegister_v2';
+const defaults={
+ rails:[
+  {profile:'T50',a:'50 mm',b:'Not recorded',status:'50 mm is recorded as shown; the measured feature and the second dimension still need confirmation from the cross-section drawing.'},
+  {profile:'T70',a:'65 mm',b:'70 mm',status:'Both values are transcribed from the supplied drawing. Their exact measured features and orientation are not yet identified. A separate 9 mm callout is visible; feature meaning is unconfirmed.'}
+ ],
+ clips:[
+  {parameter:'Clip / fixing drawing dimension',value:'84 mm',status:'Read from supplied drawing; verify against the earlier 83 mm record'},
+  {parameter:'Other clip dimensions',value:'Not entered',status:'Awaiting clear dimension-to-feature mapping'}
+ ],
+ entries:[]
+};
+let db;
+try{db=JSON.parse(localStorage.getItem(STORE_KEY))||structuredClone(defaults)}catch(e){db=JSON.parse(JSON.stringify(defaults))}
+function persist(){localStorage.setItem(STORE_KEY,JSON.stringify(db))}
+function cellInput(value,field,rowIndex,kind){
+ return '<input class="edit-input" data-field="'+field+'" data-index="'+rowIndex+'" data-kind="'+kind+'" value="'+String(value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'">';
+}
+function render(){
+ document.getElementById('railRows').innerHTML=db.rails.map((r,i)=>'<tr><td><strong>'+r.profile+'</strong></td><td>'+r.a+'</td><td>'+r.b+'</td><td>'+r.status+'</td><td><button class="action-btn" onclick="editRow(\'rails\','+i+')">EDIT</button></td></tr>').join('');
+ document.getElementById('clipRows').innerHTML=db.clips.map((r,i)=>'<tr><td>'+r.parameter+'</td><td>'+r.value+'</td><td>'+r.status+'</td><td><button class="action-btn" onclick="editRow(\'clips\','+i+')">EDIT</button></td></tr>').join('');
+ document.getElementById('entries').innerHTML=db.entries.map((e,i)=>'<p>'+e.profile+' — '+e.name+': '+e.value+' '+e.unit+'</p>').join('');
+}
+function editRow(kind,index){
+ const row=db[kind][index], fields=kind==='rails'?['a','b','status']:['parameter','value','status'];
+ const tr=(kind==='rails'?document.getElementById('railRows'):document.getElementById('clipRows')).rows[index];
+ const cells=tr.cells;
+ if(tr.dataset.editing==='1')return;
+ tr.dataset.editing='1';
+ fields.forEach((f,j)=>{cells[j+(kind==='rails'?1:0)].innerHTML=cellInput(row[f],f,index,kind)});
+ cells[cells.length-1].innerHTML='<button class="action-btn" onclick="saveRow(\''+kind+'\','+index+')">SAVE</button><button class="action-btn secondary" onclick="render()">CANCEL</button>';
+}
+function saveRow(kind,index){
+ const tr=(kind==='rails'?document.getElementById('railRows'):document.getElementById('clipRows')).rows[index];
+ tr.querySelectorAll('input').forEach(input=>{db[kind][index][input.dataset.field]=input.value.trim()});
+ persist();render();alert('Saved in this browser.');
+}
 function addEntry(){
  const p=document.getElementById('profile').value;
  const n=document.getElementById('parameter').value.trim();
@@ -63,9 +99,10 @@ function addEntry(){
  if(!n||v===''){alert('Enter a parameter name and value.');return;}
  const row=document.createElement('p');
  row.textContent=p+' — '+n+': '+v+' '+u;
- document.getElementById('entries').appendChild(row);
+ db.entries.push({profile:p,name:n,value:v,unit:u});persist();render();
  document.getElementById('parameter').value='';
  document.getElementById('value').value='';
 }
+render();
 </script>
 </body></html>
