@@ -31,8 +31,9 @@ small{color:#c4d1df}
 </section>
 <section class="panel">
 <h2>Rail Clips &amp; Fixing</h2>
+<p>Clip-fixing dimensions are recorded separately for each guide-rail profile. Do not transfer a value from one profile to the other without its matching drawing.</p>
 <table>
-<thead><tr><th>Parameter</th><th>Recorded value</th><th>Status</th><th>Action</th></tr></thead>
+<thead><tr><th>Rail profile</th><th>Parameter</th><th>Recorded value</th><th>Status</th><th>Action</th></tr></thead>
 <tbody id="clipRows"></tbody>
 </table>
 </section>
@@ -47,7 +48,7 @@ small{color:#c4d1df}
 <div id="entries" aria-live="polite"></div>
 <small>Saved changes remain in this browser on this computer. They do not update the shared GitHub database.</small>
 </section>
-<section class="note"><strong>Verification note:</strong> The drawing appears to show 84 mm in the clip/fixing detail, while 83 mm was recorded earlier in the discussion. Both are preserved as a discrepancy; neither should be used for manufacturing until confirmed. Likewise, the 9 mm callout is recorded without assigning it to a specific thickness or feature.</section>
+<section class="note"><strong>Verification note:</strong> An earlier clip/fixing detail was read as 84 mm, while 83 mm was recorded earlier in the discussion. That value has not yet been assigned to T50 or T70, so it is deliberately not copied into either profile row. Confirm each profile against its own drawing before using the dimensions for manufacturing. The 9 mm callout remains unassigned to a specific feature.</section>
 </main>
 <style>
 .action-btn{padding:8px 12px;margin:2px 3px 2px 0;font-size:13px}
@@ -61,8 +62,8 @@ const defaults={
   {profile:'T70',a:'65 mm',b:'70 mm',status:'Both values are transcribed from the supplied drawing. Their exact measured features and orientation are not yet identified. A separate 9 mm callout is visible; feature meaning is unconfirmed.'}
  ],
  clips:[
-  {parameter:'Clips fixing drawing dimensions',value:'84 mm',status:'Read from supplied drawing; verify against the earlier 83 mm record'},
-  {parameter:'Other clip dimensions',value:'Not entered',status:'Awaiting clear dimension-to-feature mapping'}
+  {profile:'T50',parameter:'Clips fixing drawing dimensions',value:'Not confirmed',status:'Enter only the dimension shown on the T50 clip-fixing drawing.'},
+  {profile:'T70',parameter:'Clips fixing drawing dimensions',value:'Not confirmed',status:'Enter only the dimension shown on the T70 clip-fixing drawing.'}
  ],
  entries:[]
 };
@@ -74,7 +75,7 @@ function cellInput(value,field,rowIndex,kind){
 }
 function render(){
  document.getElementById('railRows').innerHTML=db.rails.map((r,i)=>'<tr><td><strong>'+r.profile+'</strong></td><td>'+r.a+'</td><td>'+r.b+'</td><td>'+r.status+'</td><td><button class="action-btn" onclick="editRow(\'rails\','+i+')">EDIT</button></td></tr>').join('');
- document.getElementById('clipRows').innerHTML=db.clips.map((r,i)=>'<tr><td>'+r.parameter+'</td><td>'+r.value+'</td><td>'+r.status+'</td><td><button class="action-btn" onclick="editRow(\'clips\','+i+')">EDIT</button></td></tr>').join('');
+ document.getElementById('clipRows').innerHTML=db.clips.map((r,i)=>'<tr><td><strong>'+r.profile+'</strong></td><td>'+r.parameter+'</td><td>'+r.value+'</td><td>'+r.status+'</td><td><button class="action-btn" onclick="editRow(\'clips\','+i+')">EDIT</button></td></tr>').join('');
  document.getElementById('entries').innerHTML=db.entries.map((e,i)=>'<p>'+e.profile+' — '+e.name+': '+e.value+' '+e.unit+'</p>').join('');
 }
 function editRow(kind,index){
