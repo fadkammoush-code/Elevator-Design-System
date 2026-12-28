@@ -70,6 +70,13 @@ const defaults={
 let db;
 try{db=JSON.parse(localStorage.getItem(STORE_KEY))||structuredClone(defaults)}catch(e){db=JSON.parse(JSON.stringify(defaults))}
 function persist(){localStorage.setItem(STORE_KEY,JSON.stringify(db))}
+// Migrate the older shared clip rows, which had no rail-profile field.
+// Keep rail records and engineering entries, but replace the ambiguous clip rows
+// with separate, unassigned T50 and T70 records.
+if(!Array.isArray(db.clips) || db.clips.length!==2 || db.clips.some(r=>!r.profile)){
+ db.clips=JSON.parse(JSON.stringify(defaults.clips));
+ persist();
+}
 function cellInput(value,field,rowIndex,kind){
  return '<input class="edit-input" data-field="'+field+'" data-index="'+rowIndex+'" data-kind="'+kind+'" value="'+String(value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'">';
 }
