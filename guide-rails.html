@@ -39,14 +39,14 @@ small{color:#c4d1df}
 </section>
 <section class="panel">
 <h2>Engineering Data Entry</h2>
-<p>Use this form to add measurements. Edits and added entries are saved in this browser only; they are not committed to GitHub automatically.</p>
-<label for="profile">Rail profile</label><select id="profile"><option>T50</option><option>T70</option><option>Other</option></select>
+<p>Enter engineering measurements for the selected guide-rail application. T50 is assigned to the Counterweight; T90 is assigned to the Chassis. The Turkish 16 mm rail is intentionally not available in this entry list yet.</p>
+<label for="profile">Rail profile / Application</label><select id="profile"><option value="T50">T50 — Counterweight</option><option value="T90">T90 — Chassis</option></select>
 <label for="parameter">Dimension / parameter name</label><input id="parameter" placeholder="e.g. base thickness, clip spacing">
 <label for="value">Value</label><input id="value" type="number" step="0.01" placeholder="Enter value">
 <label for="unit">Unit</label><select id="unit"><option>mm</option><option>degrees</option></select>
 <button type="button" onclick="addEntry()">ADD TO LOCAL WORKING LIST</button>
 <div id="entries" aria-live="polite"></div>
-<small>Saved changes remain in this browser on this computer. They do not update the shared GitHub database.</small>
+<small>New entries are currently saved in this browser only. They do not update the shared GitHub database automatically.</small>
 </section>
 <section class="note"><strong>Verification note:</strong> An earlier clip/fixing detail was read as 84 mm, while 83 mm was recorded earlier in the discussion. That value has not yet been assigned to T50 or T70, so it is deliberately not copied into either profile row. Confirm each profile against its own drawing before using the dimensions for manufacturing. The 9 mm callout remains unassigned to a specific feature.</section>
 </main>
