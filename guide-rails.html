@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide Rail Database | Elevator Design System</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif}
+header{background:#172438;padding:22px;text-align:center;border-bottom:2px solid #34445c}
+h1{margin:0;color:#55b9ff;font-size:23px}.container{max-width:950px;margin:auto;padding:18px}
+.panel{background:#1b293c;padding:18px;border-radius:12px;margin:16px 0}
+h2,h3{color:#55b9ff}table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{padding:11px;border:1px solid #53657d;text-align:left}th{background:#24364d}
+.note{background:#302b1c;border-left:4px solid #e0ae48;padding:12px;border-radius:6px;line-height:1.5}
+a{color:#72c5ff}label{display:block;margin:12px 0 5px}input,select{width:100%;padding:11px;border-radius:7px;border:1px solid #53657d;background:#0e1928;color:#fff;font-size:16px}
+button{padding:12px 18px;margin-top:14px;border:0;border-radius:7px;background:#168bdb;color:white;font-weight:bold}
+small{color:#c4d1df}
+</style>
+</head>
+<body>
+<header><h1>GUIDE RAIL DATABASE</h1><p>Elevator Design System · Engineering Library</p></header>
+<main class="container">
+<p><a href="index.html">← Back to Elevator Design System</a></p>
+<section class="panel">
+<h2>Rail Profile Register</h2>
+<table>
+<thead><tr><th>Profile</th><th>Width</th><th>Height</th><th>Other dimensions / status</th></tr></thead>
+<tbody>
+<tr><td><strong>T50</strong></td><td>50 mm</td><td>Not yet verified</td><td>Awaiting confirmed cross-section dimensions</td></tr>
+<tr><td><strong>T70</strong></td><td>65 mm</td><td>70 mm</td><td>9 mm dimension appears on supplied drawing; feature meaning to be confirmed</td></tr>
+</tbody>
+</table>
+</section>
+<section class="panel">
+<h2>Rail Clips & Fixing</h2>
+<table>
+<thead><tr><th>Parameter</th><th>Recorded value</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>Clip / fixing drawing dimension</td><td>84 mm</td><td>Read from supplied drawing; verify against the earlier 83 mm record</td></tr>
+<tr><td>Other clip dimensions</td><td>Not entered</td><td>Awaiting clear dimension-to-feature mapping</td></tr>
+</tbody>
+</table>
+</section>
+<section class="panel">
+<h2>Engineering Data Entry</h2>
+<p>Use this form to prepare additional measurements. Values entered here are kept in this browser only; they are not committed to GitHub automatically.</p>
+<label for="profile">Rail profile</label><select id="profile"><option>T50</option><option>T70</option><option>Other</option></select>
+<label for="parameter">Dimension / parameter name</label><input id="parameter" placeholder="e.g. base thickness, clip spacing">
+<label for="value">Value</label><input id="value" type="number" step="0.01" placeholder="Enter value">
+<label for="unit">Unit</label><select id="unit"><option>mm</option><option>degrees</option></select>
+<button type="button" onclick="addEntry()">ADD TO LOCAL WORKING LIST</button>
+<div id="entries" aria-live="polite"></div>
+<small>To make a value part of the permanent project database, the source file must be updated and committed to GitHub.</small>
+</section>
+<section class="note"><strong>Verification note:</strong> The drawing appears to show 84 mm in the clip/fixing detail, while 83 mm was recorded earlier in the discussion. Both are preserved as a discrepancy; neither should be used for manufacturing until confirmed. Likewise, the 9 mm callout is recorded without assigning it to a specific thickness or feature.</section>
+</main>
+<script>
+function addEntry(){
+ const p=document.getElementById('profile').value;
+ const n=document.getElementById('parameter').value.trim();
+ const v=document.getElementById('value').value;
+ const u=document.getElementById('unit').value;
+ if(!n||v===''){alert('Enter a parameter name and value.');return;}
+ const row=document.createElement('p');
+ row.textContent=p+' — '+n+': '+v+' '+u;
+ document.getElementById('entries').appendChild(row);
+ document.getElementById('parameter').value='';
+ document.getElementById('value').value='';
+}
+</script>
+</body></html>
